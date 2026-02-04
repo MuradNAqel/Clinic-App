@@ -8,49 +8,172 @@
         <vm:MainViewModel />
     </Window.DataContext>
 
-    <Grid Margin="10">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="250"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
+    <!-- Wrap the content in a ScrollViewer to enable vertical scrolling -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled"
+                  Margin="10">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-        <!-- Patients -->
-        <StackPanel Grid.Column="0">
-            <Button Content="Add Patient"
-                    Command="{Binding AddPatientCommand}"
-                    Margin="0 0 0 10"/>
+            <!-- Patients -->
+            <StackPanel Grid.Column="0">
+                <Button Content="Add Patient"
+                        Command="{Binding AddPatientCommand}"
+                        Margin="0 0 0 10"/>
 
-            <ListBox ItemsSource="{Binding Patients}"
-                     SelectedItem="{Binding SelectedPatient}">
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding Name}" />
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
-        </StackPanel>
+                <!-- Search box for patients -->
+                <Grid Margin="0 0 0 10">
+                    <TextBox x:Name="PatientSearchBox"
+                             Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Search patients by name or phone"
+                             VerticalContentAlignment="Center" />
+                    <TextBlock Text="Search patients..."
+                               IsHitTestVisible="False"
+                               Foreground="Gray"
+                               Margin="6,0,0,0"
+                               VerticalAlignment="Center">
+                        <TextBlock.Style>
+                          <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding Text, ElementName=PatientSearchBox}" Value="">
+                                <Setter Property="Visibility" Value="Visible"/>
+                              </DataTrigger>
+                              <DataTrigger Binding="{Binding Text, ElementName=PatientSearchBox}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Visible"/>
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
 
-        <!-- Patient Details -->
-        <StackPanel Grid.Column="1" Margin="10 0 0 0"
-                    DataContext="{Binding SelectedPatient}">
-            <TextBox Text="{Binding Name}" ToolTip="Name"/>
-            <TextBox Text="{Binding Age}" ToolTip="Age"/>
-            <TextBox Text="{Binding Phone}" ToolTip="Phone"/>
+                <ListBox ItemsSource="{Binding Patients}"
+                         SelectedItem="{Binding SelectedPatient}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Name}" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
 
-            <Separator Margin="0 10"/>
+            <!-- Patient Details + Visit Editor -->
+            <StackPanel Grid.Column="1" Margin="10 0 0 0">
+                <!-- Patient Fields with labels -->
+                <Grid Margin="0 0 0 8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="120"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-            <Button Content="Add Visit"
-                    Command="{Binding DataContext.AddVisitCommand,
-                              RelativeSource={RelativeSource AncestorType=Window}}"/>
+                    <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0 4 8 4">Name</TextBlock>
+                    <TextBox Grid.Row="0" Grid.Column="1"
+                             Text="{Binding SelectedPatient.Name, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Name" Margin="0 0 0 4"/>
 
-            <ListBox ItemsSource="{Binding Visits}">
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding VisitDate}" />
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
-        </StackPanel>
-    </Grid>
+                    <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Margin="0 4 8 4">Age</TextBlock>
+                    <TextBox Grid.Row="1" Grid.Column="1"
+                             Text="{Binding SelectedPatient.Age, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Age" Margin="0 0 0 4"/>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Margin="0 4 8 4">Phone</TextBlock>
+                    <TextBox Grid.Row="2" Grid.Column="1"
+                             Text="{Binding SelectedPatient.Phone, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Phone" Margin="0 0 0 4"/>
+                </Grid>
+
+                <Separator Margin="0 10"/>
+
+                <Button Content="Add Visit"
+                        Command="{Binding AddVisitCommand}" Margin="0 0 0 8"/>
+
+                <ListBox ItemsSource="{Binding SelectedPatient.Visits}"
+                         SelectedItem="{Binding SelectedVisit, Mode=TwoWay}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding VisitDate}" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <Separator Margin="0 10"/>
+
+                <!-- Visit Editor -->
+                <GroupBox Header="Visit Details" Margin="0 8 0 0">
+                    <Grid Margin="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/> <!-- Main Complaint -->
+                            <RowDefinition Height="Auto"/> <!-- Medical History -->
+                            <RowDefinition Height="Auto"/> <!-- Drug Allergy -->
+                            <RowDefinition Height="Auto"/> <!-- Examination -->
+                            <RowDefinition Height="Auto"/> <!-- Treatment Plan -->
+                            <RowDefinition Height="Auto"/> <!-- Procedure -->
+                            <RowDefinition Height="Auto"/> <!-- Medication -->
+                            <RowDefinition Height="Auto"/> <!-- Payment -->
+                            <RowDefinition Height="Auto"/> <!-- Save button -->
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0 4 8 4">Main Complaint</TextBlock>
+                        <TextBox Grid.Row="0" Grid.Column="1"
+                                 Text="{Binding SelectedVisit.MainComplaint, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Main Complaint" Margin="0 0 0 4" AcceptsReturn="True" Height="40"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Margin="0 4 8 4">Medical History</TextBlock>
+                        <TextBox Grid.Row="1" Grid.Column="1"
+                                 Text="{Binding SelectedVisit.MedicalHistory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Medical History" Margin="0 0 0 4" AcceptsReturn="True" Height="40"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Margin="0 4 8 4">Drug Allergy</TextBlock>
+                        <TextBox Grid.Row="2" Grid.Column="1"
+                                 Text="{Binding SelectedVisit.DrugAllergy, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Drug Allergy" Margin="0 0 0 4"/>
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Margin="0 4 8 4">Examination</TextBlock>
+                        <TextBox Grid.Row="3" Grid.Column="1"
+                                 Text="{Binding SelectedVisit.Examination, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Examination" Margin="0 0 0 4" AcceptsReturn="True" Height="40"/>
+
+                        <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Margin="0 4 8 4">Treatment Plan</TextBlock>
+                        <TextBox Grid.Row="4" Grid.Column="1"
+                                 Text="{Binding SelectedVisit.TreatmentPlan, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Treatment Plan" Margin="0 0 0 4" AcceptsReturn="True" Height="40"/>
+
+                        <TextBlock Grid.Row="5" Grid.Column="0" VerticalAlignment="Center" Margin="0 4 8 4">Procedure</TextBlock>
+                        <TextBox Grid.Row="5" Grid.Column="1"
+                                 Text="{Binding SelectedVisit.Procedure, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Procedure" Margin="0 0 0 4"/>
+
+                        <TextBlock Grid.Row="6" Grid.Column="0" VerticalAlignment="Center" Margin="0 4 8 4">Medication</TextBlock>
+                        <TextBox Grid.Row="6" Grid.Column="1"
+                                 Text="{Binding SelectedVisit.Medication, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Medication" Margin="0 0 0 4"/>
+
+                        <TextBlock Grid.Row="7" Grid.Column="0" VerticalAlignment="Center" Margin="0 4 8 4">Payment</TextBlock>
+                        <TextBox Grid.Row="7" Grid.Column="1"
+                                 Text="{Binding SelectedVisit.Payment, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Payment" Margin="0 0 0 8"/>
+
+                        <StackPanel Grid.Row="8" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Save Visit" Command="{Binding SaveVisitCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </GroupBox>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
 </Window>
 

@@ -68,7 +68,8 @@ namespace Clinic_App.Migrations
                     b.Property<int>("PatientId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<decimal>("Payment")
+                    b.Property<string>("Payment")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Procedure")

@@ -1,37 +1,16 @@
-﻿using Clinic_App.Models;
-using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
+﻿using Microsoft.EntityFrameworkCore;
+using Clinic_App.Models;
 
 namespace Clinic_App.Data
 {
     public class ClinicDbContext : DbContext
     {
-        public DbSet<Patient> Patients => Set<Patient>();
-        public DbSet<Visit> Visits => Set<Visit>();
+        public DbSet<Patient> Patients { get; set; } = null!;
+        public DbSet<Visit> Visits { get; set; } = null!;
 
-        protected override void OnConfiguring(DbContextOptionsBuilder options)
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            var dbPath = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Clinic_App",
-                "clinic.db"
-            );
-
-            Directory.CreateDirectory(Path.GetDirectoryName(dbPath)!);
-
-            options.UseSqlite($"Data Source={dbPath}");
-        }
-
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
-            modelBuilder.Entity<Patient>()
-                .HasMany(p => p.Visits)
-                .WithOne(v => v.Patient)
-                .HasForeignKey(v => v.PatientId)
-                .OnDelete(DeleteBehavior.Cascade);
+            optionsBuilder.UseSqlite("Data Source=clinic.db");
         }
     }
 }

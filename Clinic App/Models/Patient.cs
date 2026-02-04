@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Collections.ObjectModel;
 
 namespace Clinic_App.Models
 {
@@ -12,6 +13,6 @@ namespace Clinic_App.Models
         public int Age { get; set; }
         public string Phone { get; set; } = string.Empty;
 
-        public ICollection<Visit> Visits { get; set; } = new List<Visit>();
+        public ObservableCollection<Visit> Visits { get; set; } = new ObservableCollection<Visit>();
     }
 }

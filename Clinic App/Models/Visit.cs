@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Clinic_App.Models
 {
@@ -20,6 +18,6 @@ namespace Clinic_App.Models
         public string TreatmentPlan { get; set; } = string.Empty;
         public string Procedure { get; set; } = string.Empty;
         public string Medication { get; set; } = string.Empty;
-        public decimal Payment { get; set; }
+        public string Payment { get; set; } = string.Empty;
     }
 }
