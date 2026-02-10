@@ -2,7 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:Clinic_App.ViewModels"
-        Title="Dr.Nabil Clinic App" Height="600" Width="900">
+        Title="Dr.Nabil Clinic" Height="600" Width="900"
+        Icon="pack://application:,,,/Resources/logo.ico">
 
     <Window.DataContext>
         <vm:MainViewModel />
@@ -167,7 +168,7 @@
                                  Text="{Binding SelectedVisit.Payment, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  ToolTip="Payment" Margin="0 0 0 8"/>
 
-                        <StackPanel Grid.Row="8" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <StackPanel Grid.Row="8" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Left">
                             <Button Content="Save Visit" Command="{Binding SaveVisitCommand}" />
                         </StackPanel>
                     </Grid>
